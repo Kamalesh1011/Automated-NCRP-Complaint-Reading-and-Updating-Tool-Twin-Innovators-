@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCRP Complaint Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f1f5f9;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            color: var(--dark);
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 15px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .upload-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .upload-zone {
+            border: 3px dashed var(--border);
+            border-radius: 15px;
+            padding: 60px 30px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            background: var(--light);
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .upload-subtext {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .processing {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid var(--light);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-top: 30px;
+        }
+
+        .results h2 {
+            color: var(--dark);
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .result-section {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .result-section h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-high {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .badge-medium {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+
+        .badge-low {
+            background: #d1fae5;
+            color: var(--success);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .fir-preview {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            border: 2px solid var(--border);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: var(--success);
+            border: 2px solid var(--success);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin-top: 20px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--primary);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--light);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ NCRP Complaint Management System</h1>
+            <p>National Cyber Crime Reporting Portal - Multi-Agent Processing System</p>
+        </div>
+
+        <div class="grid" id="stats">
+            <div class="card stat-card">
+                <div class="stat-label">Total Complaints</div>
+                <div class="stat-value" id="totalComplaints">0</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-label">Total Amount Lost</div>
+                <div class="stat-value" id="totalAmount">₹0</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-label">High Risk Cases</div>
+                <div class="stat-value" id="highRisk">0</div>
+            </div>
+        </div>
+
+        <!-- Export Buttons Section -->
+        
+
+        <div class="upload-section">
+            <h2 style="color: var(--dark); margin-bottom: 20px; font-size: 1.5rem;">Upload Complaint File</h2>
+            
+            <form id="uploadForm">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Drag & Drop or Click to Upload</div>
+                    <div class="upload-subtext">Supports CSV, Excel (XLSX/XLS), and PDF files</div>
+                    <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.pdf">
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button type="submit" class="btn" id="uploadBtn" disabled>
+                        🚀 Process Complaint
+                    </button>
+                </div>
+            </form>
+
+            <div class="processing" id="processing">
+                <div class="spinner"></div>
+                <h3 style="color: var(--dark); margin-bottom: 10px;">Processing through AI Agents...</h3>
+                <p style="color: #64748b;">Data Ingestion →  Classification → Legal Mapping → Intelligence Analysis</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <h2>📊 Processing Results</h2>
+            
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadForm = document.getElementById('uploadForm');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const processing = document.getElementById('processing');
+        const results = document.getElementById('results');
+        const progressBar = document.getElementById('progressBar');
+
+        // Drag and drop
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.classList.remove('dragover');
+            }, false);
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            handleFileSelect();
+        });
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleFileSelect() {
+            if (fileInput.files.length > 0) {
+                const fileName = fileInput.files[0].name;
+                uploadZone.querySelector('.upload-text').textContent = `Selected: ${fileName}`;
+                uploadBtn.disabled = false;
+            }
+        }
+
+        // Form submission
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            uploadBtn.disabled = true;
+            processing.style.display = 'block';
+            results.style.display = 'none';
+
+            // Animate progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                if (progress <= 90) {
+                    progressBar.style.width = progress + '%';
+                }
+            }, 200);
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                clearInterval(interval);
+                progressBar.style.width = '100%';
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data.complaint);
+                    loadStatistics();
+                } else {
+                    showError(data.error || 'Processing failed');
+                }
+            } catch (error) {
+                clearInterval(interval);
+                showError(error.message);
+            } finally {
+                setTimeout(() => {
+                    processing.style.display = 'none';
+                    uploadBtn.disabled = false;
+                    progressBar.style.width = '0%';
+                }, 500);
+            }
+        });
+
+        function displayResults(complaint) {
+            const member2 = complaint.member2_outputs || {};
+            const member3 = complaint.member3_outputs || {};
+            const member4 = complaint.member4_outputs || {};
+
+            const classification = member2.classification || {};
+            const decision = member2.decision_twin || {};
+            const legal = member3.legal_mapping || {};
+            const intelligence = member4.intelligence || {};
+            const fir = member4.fir_draft || {};
+
+            const riskClass = {
+                'HIGH': 'badge-high',
+                'MEDIUM': 'badge-medium',
+                'LOW': 'badge-low'
+            }[decision.risk_level] || 'badge-medium';
+
+            const html = `
+                <div class="alert alert-success">
+                    <span>✅</span>
+                    <div>
+                        <strong>Success!</strong> Complaint processed successfully through all AI agents.
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3>🎯 Data Ingestion</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Complaint ID</div>
+                            <div class="info-value">${complaint.complaint_id || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Complainant Name</div>
+                            <div class="info-value">${complaint.complainant_name || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">District</div>
+                            <div class="info-value">${complaint.district || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Amount Lost</div>
+                            <div class="info-value">₹${(complaint.amount_lost || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Data Quality Score</div>
+                            <div class="info-value">${complaint.metadata?.data_quality_score || 0}%</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Status</div>
+                            <div class="info-value">${complaint.status || 'Unknown'}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3>🔍 Classification & Decision Twin</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Crime Category</div>
+                            <div class="info-value">${classification.crime_category || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Risk Level</div>
+                            <div class="info-value">
+                                <span class="badge ${riskClass}">${decision.risk_level || 'UNKNOWN'}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Priority Score</div>
+                            <div class="info-value">${decision.priority_score || 0}/100</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Recommended Action</div>
+                            <div class="info-value">${decision.recommended_action || 'N/A'}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3>⚖️ Legal Mapping</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">IT Act Sections</div>
+                            <div class="info-value">${(legal.applicable_it_act || []).join(', ') || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">IPC Sections</div>
+                            <div class="info-value">${(legal.applicable_ipc || []).join(', ') || 'N/A'}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3>🧠Intelligence & FIR</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Intelligence Score</div>
+                            <div class="info-value">${intelligence.intelligence_score || 0}/100</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Threat Level</div>
+                            <div class="info-value">${intelligence.threat_level || 'N/A'}</div>
+                        </div>
+                    </div>
+                    
+                    ${fir.fir_text ? `
+                        <h4 style="margin-top: 20px; color: var(--dark);">📄 FIR Draft Preview</h4>
+                        <div class="fir-preview">${fir.fir_text}</div>
+                    ` : ''}
+                </div>
+            `;
+
+            document.getElementById('resultContent').innerHTML = html;
+            results.style.display = 'block';
+            results.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            const html = `
+                <div class="alert alert-error">
+                    <span>❌</span>
+                    <div>
+                        <strong>Error!</strong> ${message}
+                    </div>
+                </div>
+            `;
+            document.getElementById('resultContent').innerHTML = html;
+            results.style.display = 'block';
+        }
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/statistics');
+                const data = await response.json();
+
+                document.getElementById('totalComplaints').textContent = data.total_complaints;
+                document.getElementById('totalAmount').textContent = '₹' + data.total_amount.toLocaleString();
+                document.getElementById('highRisk').textContent = data.risk_distribution?.HIGH || 0;
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // Load statistics on page load
+        loadStatistics();
+
+        // Export to Excel
+        async function exportToExcel() {
+            const statusDiv = document.getElementById('exportStatus');
+            statusDiv.innerHTML = '<div style="color: var(--primary); font-weight: 600;">⏳ Generating Excel file...</div>';
+            
+            try {
+                const response = await fetch('/api/export/excel');
+                
+                if (!response.ok) {
+                    throw new Error('Export failed');
+                }
+                
+                // Create download link
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `NCRP_Complaints_${new Date().getTime()}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                statusDiv.innerHTML = '<div class="alert alert-success">✅ Excel file downloaded successfully!</div>';
+                
+                setTimeout(() => {
+                    statusDiv.innerHTML = '';
+                }, 3000);
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="alert alert-error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        // Export to Google Sheets
+        async function exportToGoogleSheet() {
+            const statusDiv = document.getElementById('exportStatus');
+            statusDiv.innerHTML = '<div style="color: var(--primary); font-weight: 600;">⏳ Preparing Google Sheets export...</div>';
+            
+            try {
+                const response = await fetch('/api/export/google-sheet', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Show instructions modal
+                    statusDiv.innerHTML = `
+                        <div class="alert alert-success" style="text-align: left;">
+                            <div style="margin-bottom: 15px;">
+                                <strong>✅ CSV file generated! (${data.total_records} records)</strong>
+                            </div>
+                            <div style="background: white; padding: 20px; border-radius: 8px; margin-top: 10px;">
+                                <h4 style="color: var(--dark); margin-bottom: 15px;">📋 How to import to Google Sheets:</h4>
+                                <ol style="color: #64748b; line-height: 1.8; margin-left: 20px;">
+                                    <li>Click the button below to download CSV file</li>
+                                    <li>Go to <a href="https://sheets.google.com" target="_blank" style="color: var(--primary);">sheets.google.com</a></li>
+                                    <li>Click <strong>File → Import → Upload</strong></li>
+                                    <li>Select the downloaded CSV file</li>
+                                    <li>Choose "Create new spreadsheet" or "Insert new sheet"</li>
+                                </ol>
+                                <button onclick="downloadCSV()" class="btn" style="margin-top: 15px; width: 100%;">
+                                    📥 Download CSV for Google Sheets
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.error || 'Export failed');
+                }
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="alert alert-error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        // Download CSV
+        async function downloadCSV() {
+            try {
+                const response = await fetch('/api/download/csv');
+                
+                if (!response.ok) {
+                    throw new Error('Download failed');
+                }
+                
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `NCRP_GoogleSheet_${new Date().getTime()}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                const statusDiv = document.getElementById('exportStatus');
+                const successMsg = document.createElement('div');
+                successMsg.className = 'alert alert-success';
+                successMsg.innerHTML = '✅ CSV downloaded! Now upload it to Google Sheets.';
+                successMsg.style.marginTop = '15px';
+                statusDiv.appendChild(successMsg);
+                
+                setTimeout(() => {
+                    successMsg.remove();
+                }, 5000);
+                
+            } catch (error) {
+                alert('Error downloading CSV: ' + error.message);
+            }
+        }
+    </script>
+    <div class="card" style="margin-bottom: 30px;">
+            <h2 style="color: var(--dark); margin-bottom: 20px; font-size: 1.5rem;">📥 Export Data</h2>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <button onclick="exportToExcel()" class="btn" style="flex: 1; min-width: 200px;">
+                    📊 Download Excel Report
+                </button>
+                <button onclick="exportToGoogleSheet()" class="btn" style="flex: 1; min-width: 200px; background: linear-gradient(135deg, #34a853 0%, #0f9d58 100%);">
+                    📈 Export to Google Sheets
+                </button>
+            </div>
+            <div id="exportStatus" style="margin-top: 15px;"></div>
+        </div>
+</body>
+</html>
